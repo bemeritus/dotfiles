@@ -45,7 +45,7 @@
     pfetch
     nnn
     btop
-    errands
+    # errands  # broken build: urllib3-future test suite fails in sandbox (errands -> caldav -> niquests -> urllib3-future)
     resources
     telegram-desktop
     termius

@@ -85,8 +85,16 @@
   # Automatically register the Flathub remote on boot.
   systemd.services.flatpak-add-flathub-repo = {
     wantedBy = ["multi-user.target"];
-    after = ["flatpak-system-helper.service"];
+    # Wait for DNS/network, otherwise the remote-add fetch fails on boot
+    # with "Could not resolve hostname" and leaves the system degraded.
+    after = ["network-online.target" "flatpak-system-helper.service"];
+    wants = ["network-online.target"];
     path = [pkgs.flatpak];
+    serviceConfig = {
+      Type = "oneshot";
+      Restart = "on-failure";
+      RestartSec = 10;
+    };
     script = ''
       flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
     '';

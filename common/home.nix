@@ -78,6 +78,7 @@
     icon-library
     zed-editor
     redis
+    codex
     # # (callPackage /home/bemeritus/Projects/e-imzo/default.nix {})
   ];
 

@@ -26,17 +26,9 @@
   # networking.proxy.default = "http://user:password@proxy:port/";
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
 
-  hardware.graphics = {
-    enable = true;
-    extraPackages = with pkgs; [
-      mesa
-      libvdpau
-      libva-vdpau-driver
-      libva
-      vulkan-loader
-      vulkan-validation-layers
-    ];
-  };
+  # GPU drivers and hardware.graphics packages are per-host
+  # (see ./hosts/<name>/default.nix): the laptop has Intel + NVIDIA.
+  hardware.graphics.enable = true;
 
   # Enable networking
   networking.networkmanager.enable = true;
@@ -99,8 +91,6 @@
 
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
-
-  services.xserver.videoDrivers = ["modesetting"];
 
   services.pcscd.enable = true;
   # programs.gnupg.agent = {

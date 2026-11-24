@@ -1,7 +1,7 @@
 # Host-specific configuration for the work desktop "bemeritus".
 # Shared system config lives in ../../common/configuration.nix and is
 # composed in by mkHost in flake.nix.
-{...}: {
+{pkgs, ...}: {
   imports = [
     # Result of the hardware scan for this machine.
     ./hardware-configuration.nix
@@ -32,5 +32,16 @@
     "i915.modeset=1"
     "boot.shell_on_fail"
     # "ipv6.disable=1"
+  ];
+
+  # Intel-only desktop: the generic modesetting driver.
+  services.xserver.videoDrivers = ["modesetting"];
+  hardware.graphics.extraPackages = with pkgs; [
+    mesa
+    libvdpau
+    libva-vdpau-driver
+    libva
+    vulkan-loader
+    vulkan-validation-layers
   ];
 }

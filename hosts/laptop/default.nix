@@ -1,7 +1,11 @@
 # Host-specific configuration for the laptop "laptop".
 # Shared system config lives in ../../common/configuration.nix and is
 # composed in by mkHost in flake.nix.
-{pkgs, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   imports = [
     # Result of the hardware scan for THIS laptop.
     # Generate it on the laptop and overwrite the placeholder:
@@ -26,12 +30,43 @@
     };
   };
 
-  # Assumes an Intel GPU like the desktop. If this laptop has AMD, drop
-  # the i915 line (and set the right videoDrivers in common if needed).
   boot.kernelParams = [
     "i915.modeset=1"
     "boot.shell_on_fail"
   ];
+
+  # HP Victus 15-fa0xxx: Intel Alder Lake iGPU (00:02.0) + NVIDIA
+  # GTX 1650 Mobile (01:00.0). PRIME offload: the desktop runs on Intel,
+  # the NVIDIA card powers off when idle and is used only on request:
+  #   nvidia-offload <program>        (Steam: nvidia-offload %command%)
+  services.xserver.videoDrivers = ["modesetting" "nvidia"];
+  hardware.nvidia = {
+    modesetting.enable = true;
+    open = true; # Turing (GTX 16xx) is supported by the open kernel module
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
+    nvidiaSettings = true;
+    powerManagement.enable = true;
+    powerManagement.finegrained = true;
+    prime = {
+      offload.enable = true;
+      offload.enableOffloadCmd = true;
+      intelBusId = "PCI:0:2:0";
+      nvidiaBusId = "PCI:1:0:0";
+    };
+  };
+
+  # VA-API video decoding on the Intel iGPU (browsers, mpv).
+  hardware.graphics.extraPackages = with pkgs; [
+    intel-media-driver
+    libva-vdpau-driver
+    vulkan-loader
+  ];
+
+  # The MediaTek MT7922 Bluetooth (USB 13d3:3567) firmware crashed into a
+  # reset loop on 2026-11-24. USB autosuspend is the usual trigger on this chip.
+  boot.extraModprobeConfig = ''
+    options btusb enable_autosuspend=0
+  '';
 
   # Laptop niceties.
   services.libinput.enable = true; # touchpad

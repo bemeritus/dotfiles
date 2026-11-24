@@ -66,6 +66,14 @@
     '';
   };
 
+  # Start the service above the moment the SOF card has finished creating its
+  # mixer controls, instead of guessing from sound.target. At boot the
+  # service used to run ~2 s before the card existed ("Invalid card number
+  # 'sofhdadsp'") and Auto-Mute stayed enabled, silencing the speakers.
+  services.udev.extraRules = ''
+    ACTION=="change", SUBSYSTEM=="sound", KERNEL=="card*", ATTR{id}=="sofhdadsp", ENV{SOUND_INITIALIZED}=="1", TAG+="systemd", ENV{SYSTEMD_WANTS}+="disable-headphone-auto-mute.service"
+  '';
+
   # Do not reconfigure the ALC245 codec through /sys/.../reconfig here.
   # On this laptop that operation blocks in the kernel and crashes
   # WirePlumber during activation.  Any jack override needs to be applied

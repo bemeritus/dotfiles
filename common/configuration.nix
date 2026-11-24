@@ -17,7 +17,6 @@
   boot.initrd.systemd.enable = true;
 
   powerManagement.enable = true;
-  powerManagement.cpuFreqGovernor = "schedutil";
 
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
   #
@@ -82,24 +81,6 @@
 
   services.flatpak.enable = true;
 
-  # Automatically register the Flathub remote on boot.
-  systemd.services.flatpak-add-flathub-repo = {
-    wantedBy = ["multi-user.target"];
-    # Wait for DNS/network, otherwise the remote-add fetch fails on boot
-    # with "Could not resolve hostname" and leaves the system degraded.
-    after = ["network-online.target" "flatpak-system-helper.service"];
-    wants = ["network-online.target"];
-    path = [pkgs.flatpak];
-    serviceConfig = {
-      Type = "oneshot";
-      Restart = "on-failure";
-      RestartSec = 10;
-    };
-    script = ''
-      flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-    '';
-  };
-
   # Enable sound with pipewire.
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
@@ -147,6 +128,22 @@
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
+
+  # claude-code ships several releases a week, so the stable channel is
+  # always months behind (26.05 sits on 2.1.223). Pull just this package
+  # from nixos-unstable; bump it with
+  #   nix flake update nixpkgs-unstable
+  nixpkgs.overlays = [
+    (final: prev: {
+      inherit
+        (import inputs.nixpkgs-unstable {
+          inherit (prev.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        })
+        claude-code
+        ;
+    })
+  ];
 
   # Enable the Flakes feature and the accompanying new nix command-line tool
   nix.settings.experimental-features = ["nix-command" "flakes"];

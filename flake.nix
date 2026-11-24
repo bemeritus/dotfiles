@@ -4,6 +4,11 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
 
+    # Fast-moving packages that stable lags badly on (see the overlay in
+    # ./common/configuration.nix). Keep this list small — everything else
+    # should come from the stable nixpkgs above.
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+
     flake-parts.url = "github:hercules-ci/flake-parts";
 
     home-manager = {

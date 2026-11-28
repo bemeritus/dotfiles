@@ -4,7 +4,10 @@
 
     shellAliases = {
       ll = "ls -l";
-      update = "sudo nixos-rebuild switch --flake .#bemeritus";
+      # `update` picks the host by hostname; the other two force a host.
+      update = "sudo nixos-rebuild switch --flake ~/dotfiles";
+      update-bemeritus = "sudo nixos-rebuild switch --flake ~/dotfiles#bemeritus";
+      update-laptop = "sudo nixos-rebuild switch --flake ~/dotfiles#laptop";
       zed = "zeditor .";
     };
   };

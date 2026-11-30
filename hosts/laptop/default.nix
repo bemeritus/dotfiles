@@ -55,6 +55,10 @@
     };
   };
 
+  # Expose the NVIDIA GPU to containers via CDI:
+  #   docker run --rm --device nvidia.com/gpu=all ubuntu nvidia-smi
+  hardware.nvidia-container-toolkit.enable = true;
+
   # VA-API video decoding on the Intel iGPU (browsers, mpv).
   hardware.graphics.extraPackages = with pkgs; [
     intel-media-driver

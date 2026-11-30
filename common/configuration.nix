@@ -10,6 +10,7 @@
   imports = [
     ./keyboards/default.nix
     ./modules.nix
+    ./docker.nix
   ];
 
   # Boot bits that are the same on every host. Bootloader and
@@ -138,8 +139,6 @@
   # Enable the Flakes feature and the accompanying new nix command-line tool
   nix.settings.experimental-features = ["nix-command" "flakes"];
 
-  #virtualisation.docker.enable = true;
-
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
@@ -158,9 +157,6 @@
       ]))
     libadwaita
     claude-code
-    docker
-    docker-client
-    docker-compose
 
     # network diagnostics
     iputils
@@ -189,8 +185,6 @@
 
   environment.pathsToLink = ["/share/nautilus-python/extensions"];
   environment.sessionVariables.NAUTILUS_4_EXTENSION_DIR = "${config.system.path}/lib/nautilus/extensions-4";
-
-  virtualisation.docker.enable = true;
 
   # virtualisation = {
   #   libvirtd = {

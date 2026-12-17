@@ -79,6 +79,7 @@
     zed-editor
     redis
     codex
+    rustdesk
     # # (callPackage /home/bemeritus/Projects/e-imzo/default.nix {})
   ];
 

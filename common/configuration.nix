@@ -13,10 +13,6 @@
     ./docker.nix
   ];
 
-  # Boot bits that are the same on every host. Bootloader and
-  # kernelParams are set per-host (see ./hosts/<name>/default.nix).
-  boot.initrd.systemd.enable = true;
-
   powerManagement.enable = true;
 
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
